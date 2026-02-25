@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Cocokan Gambar</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; align-items: center; background: #eef2f3; }
+        .grid { display: grid; grid-template-columns: repeat(4, 120px); gap: 15px; margin-top: 20px; }
+        
+        /* Desain Kartu */
+        .card { width: 120px; height: 120px; background-color: #34495e; cursor: pointer; border-radius: 12px;
+                display: flex; justify-content: center; align-items: center; position: relative; transition: transform 0.3s; }
+        
+        /* Gaya Gambar di dalam Kartu */
+        .card img { width: 80%; height: 80%; display: none; object-fit: contain; }
+        
+        /* Saat Kartu Terbuka */
+        .card.flipped { background-color: #fff; transform: rotateY(180deg); }
+        .card.flipped img { display: block; transform: rotateY(180deg); }
+        
+        /* Saat Kartu Cocok (Efek Hilang) */
+        .card.matched { visibility: hidden; opacity: 0; transition: visibility 0s 0.3s, opacity 0.3s linear; }
+        
+        button { margin-top: 30px; padding: 12px 25px; font-size: 16px; cursor: pointer; background: #27ae60; color: white; border: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+    <h1>Memory Match Game</h1>
+    <div class="grid" id="game-board"></div>
+    <button onclick="resetGame()">Ulangi Permainan</button>
+
+    <script>
+        // Daftar URL gambar (Anda bisa ganti dengan link gambar Anda sendiri)
+        const images = [
+            'https://cdn-icons-png.flaticon.com', // Apple
+            'https://cdn-icons-png.flaticon.com', // Banana
+            'https://cdn-icons-png.flaticon.com', // Grapes
+            'https://cdn-icons-png.flaticon.com',  // Strawberry
+            'https://cdn-icons-png.flaticon.com', // Cherry
+            'https://cdn-icons-png.flaticon.com', // Pineapple
+            'https://cdn-icons-png.flaticon.com',  // Kiwi
+            'https://cdn-icons-png.flaticon.com'  // Watermelon
+        ];
+
+        // Gandakan gambar untuk pasangan
+        let cardData = [...images, ...images];
+        let flippedCards = [];
+        let matchedCount = 0;
+
+        function createBoard() {
+            const board = document.getElementById('game-board');
+            board.innerHTML = '';
+            // Acak posisi
+            cardData.sort(() => 0.5 - Math.random());
+            
+            cardData.forEach((imgUrl) => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                
+                // Tambahkan elemen gambar ke dalam kartu
+                const img = document.createElement('img');
+                img.src = imgUrl;
+                
+                card.appendChild(img);
+                card.addEventListener('click', flipCard);
+                board.appendChild(card);
+            });
+        }
+
+        function flipCard() {
+            if (flippedCards.length < 2 && !this.classList.contains('flipped')) {
+                this.classList.add('flipped');
+                flippedCards.push(this);
+
+                if (flippedCards.length === 2) {
+                    setTimeout(checkMatch, 600);
+                }
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            const img1 = card1.querySelector('img').src;
+            const img2 = card2.querySelector('img').src;
+
+            if (img1 === img2) {
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                matchedCount += 2;
+                if (matchedCount === cardData.length) alert('Luar Biasa! Semua gambar cocok!');
+            } else {
+                card1.classList.remove('flipped');
+                card2.classList.remove('flipped');
+            }
+            flippedCards = [];
+        }
+
+        function resetGame() {
+            matchedCount = 0;
+            createBoard();
+        }
+
+        createBoard();
+    </script>
+</body>
+</html>
